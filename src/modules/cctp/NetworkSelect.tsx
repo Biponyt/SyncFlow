@@ -19,7 +19,7 @@ export function NetworkSelect({ id, label, value, onChange }: NetworkSelectProps
           id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="min-h-[48px] w-full cursor-pointer appearance-none bg-transparent pl-4 pr-10 text-sm font-semibold outline-none"
+          className="min-h-[48px] w-full cursor-pointer appearance-none bg-transparent pl-3 pr-8 text-[13px] font-semibold outline-none sm:pl-4 sm:pr-10 sm:text-sm"
         >
           {CCTP_CHAINS.map((c) => (
             <option key={c.key} value={c.key}>
@@ -27,7 +27,7 @@ export function NetworkSelect({ id, label, value, onChange }: NetworkSelectProps
             </option>
           ))}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[var(--muted)]" />
+        <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-4 sm:right-3 -translate-y-1/2 text-[var(--muted)]" />
       </div>
     </div>
   )

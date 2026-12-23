@@ -31,18 +31,13 @@ export function Sheet({ open, onClose, title, children, locked }: SheetProps) {
           exit={{ opacity: 0 }}
           onClick={() => !locked && onClose()}
         >
-          <div className="absolute inset-0 bg-[#0d1b2f]/30 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-[var(--scrim)]" />
           <motion.section
             role="dialog"
             aria-modal="true"
             aria-label={title}
             className="relative max-h-[92dvh] w-full max-w-md overflow-hidden rounded-t-3xl sm:rounded-3xl"
-            style={{
-              background: 'rgba(255,255,255,0.94)',
-              backdropFilter: 'blur(40px) saturate(200%)',
-              WebkitBackdropFilter: 'blur(40px) saturate(200%)',
-              boxShadow: '0 24px 64px -16px rgba(18,45,69,0.35)',
-            }}
+            style={{ background: 'var(--sheet-bg)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-pop)' }}
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
@@ -56,7 +51,7 @@ export function Sheet({ open, onClose, title, children, locked }: SheetProps) {
                 aria-label="Close"
                 disabled={locked}
                 onClick={onClose}
-                className="flex size-9 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-black/5 disabled:opacity-30"
+                className="flex size-9 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--hover)] disabled:opacity-30"
               >
                 <X className="size-4" />
               </button>

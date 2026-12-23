@@ -79,7 +79,7 @@ export function BridgeForm({ bridge, initial }: { bridge: ReturnType<typeof useC
             setTo(from)
           }}
           aria-label="Swap source and destination"
-          className="mb-1 flex size-10 items-center justify-center rounded-full border border-[var(--border)] bg-white/80 hover:bg-white"
+          className="mb-1 flex size-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--field)] hover:bg-[var(--hover)]"
         >
           <ArrowDownUp className="size-4 rotate-90" />
         </button>
@@ -99,7 +99,7 @@ export function BridgeForm({ bridge, initial }: { bridge: ReturnType<typeof useC
               onChange={(e) => setAmount(sanitizeAmountInput(e.target.value))}
               placeholder="0.00"
               autoComplete="off"
-              className="display w-full bg-transparent text-4xl font-bold tabular-nums outline-none placeholder:text-slate-300"
+              className="display w-full bg-transparent text-4xl font-bold tabular-nums outline-none placeholder:text-[var(--placeholder)]"
             />
             <span className="text-sm font-semibold text-[var(--subtle)]">USDC</span>
           </div>
@@ -175,7 +175,7 @@ function Quote({ quote, show }: { quote: ReturnType<typeof useCctpQuote>; show: 
   }
   if (quote.isError) {
     return (
-      <p role="alert" className="rounded-xl bg-[rgba(186,43,76,0.08)] p-3 text-xs text-[var(--danger)]">
+      <p role="alert" className="rounded-xl bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger)]">
         Circle could not quote this transfer: {quote.error.message.slice(0, 180)}
       </p>
     )

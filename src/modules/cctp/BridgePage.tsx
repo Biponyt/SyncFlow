@@ -16,7 +16,6 @@ export default function BridgePage({ initial }: { initial?: BridgeInitial | null
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="display text-2xl font-bold sm:text-3xl">CCTP V2 Bridge</h1>
         <p className="mt-1 max-w-[62ch] text-pretty text-sm text-[var(--muted)]">
           Move USDC between testnets with Circle's Cross-Chain Transfer Protocol: burn on the source network, Circle attests, and USDC is minted on the destination.
         </p>
@@ -30,12 +29,13 @@ export default function BridgePage({ initial }: { initial?: BridgeInitial | null
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start">
-        <div className="space-y-5">
-          <section className="card p-5 sm:p-6" aria-label="Bridge USDC">
+        {/* On phones the two columns flatten and `order` keeps the form and its transfers together. */}
+        <div className="contents lg:block lg:space-y-5">
+          <section className="card order-1 p-5 sm:p-6 lg:order-none" aria-label="Bridge USDC">
             <h2 className="display mb-4 text-xl font-semibold">Bridge USDC</h2>
             <BridgeForm key={initial?.nonce ?? 0} bridge={bridge} initial={initial ?? undefined} />
           </section>
-          <section className="card p-5 sm:p-6" aria-label="Supported CCTP networks">
+          <section className="card order-3 p-5 sm:p-6 lg:order-none" aria-label="Supported CCTP networks">
             <h2 className="display text-xl font-semibold">Supported networks</h2>
             <p className="mb-3 text-sm text-[var(--muted)]">Testnets with verified CCTP V2 domains and USDC.</p>
             <ul className="space-y-1.5 text-sm">
@@ -50,9 +50,13 @@ export default function BridgePage({ initial }: { initial?: BridgeInitial | null
             </ul>
           </section>
         </div>
-        <div className="space-y-5">
-          <BridgeHistory bridge={bridge} />
-          <GasStatus />
+        <div className="contents lg:block lg:space-y-5">
+          <div className="order-2 lg:order-none">
+            <BridgeHistory bridge={bridge} />
+          </div>
+          <div className="order-4 lg:order-none">
+            <GasStatus />
+          </div>
         </div>
       </div>
     </div>

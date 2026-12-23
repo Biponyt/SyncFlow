@@ -1,23 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Check, ChevronDown, Copy, ExternalLink, Loader2, LogOut, Wallet } from 'lucide-react'
+import { AlertTriangle, Check, ChevronDown, Copy, ExternalLink, Loader2, LogOut, Sparkles, Wallet } from 'lucide-react'
 import { toast } from 'sonner'
 import { useDisconnect } from 'wagmi'
 import { useArcNetwork } from '@/hooks/useArcNetwork'
 import { addressUrl, ARC_CHAIN } from '@/lib/chain'
 import { shortAddress } from '@/lib/format'
+import { Brand } from './shell/Sidebar'
+import { ThemeToggle } from './shell/ThemeToggle'
 import { useWalletModal } from './WalletModal'
 
-function Logo() {
-  return (
-    <div className="flex items-center gap-2.5">
-      <img src="/logo.svg" alt="" width={40} height={40} className="size-10 shrink-0" />
-
-      <span className="display text-xl font-bold">SyncFlow</span>
-    </div>
-  )
+interface HeaderProps {
+  title: string
+  subtitle: string
+  onAssistant: () => void
 }
 
-export function Header() {
+/** Top bar: logo on phones, page title on larger screens, network, assistant, theme and wallet. */
+export function Header({ title, subtitle, onAssistant }: HeaderProps) {
   const net = useArcNetwork()
   const wallet = useWalletModal()
   const { disconnect } = useDisconnect()
@@ -48,8 +47,19 @@ export function Header() {
   }
 
   return (
-    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 pb-2 pt-5 sm:px-6">
-      <Logo />
+    <header className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-3 px-4 pb-3 pt-4 sm:px-6 sm:pt-6">
+      <div className="sm:hidden">
+        <span className="min-[390px]:hidden">
+          <Brand compact />
+        </span>
+        <span className="hidden min-[390px]:block">
+          <Brand hideSub />
+        </span>
+      </div>
+      <div className="hidden min-w-0 sm:block">
+        <h1 className="display truncate text-2xl font-bold leading-tight">{title}</h1>
+        <p className="truncate text-sm text-[var(--muted)]">{subtitle}</p>
+      </div>
 
       <div className="flex items-center gap-2">
         {net.isConnected && (
@@ -57,8 +67,8 @@ export function Header() {
             type="button"
             onClick={net.wrongChain ? net.switchToArc : undefined}
             disabled={!net.wrongChain || net.switching}
-            className={`hidden min-h-[40px] items-center gap-2 rounded-full border px-3 text-xs font-semibold sm:inline-flex ${
-              net.wrongChain ? 'border-[rgba(154,98,0,0.4)] bg-[rgba(255,196,77,0.18)] text-[var(--warn)]' : 'border-[var(--border)] bg-white/70'
+            className={`hidden min-h-[40px] items-center gap-2 rounded-full border px-3 text-xs font-semibold md:inline-flex ${
+              net.wrongChain ? 'border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn)]' : 'border-[var(--border)] bg-[var(--success-bg)] text-[var(--success)]'
             }`}
             title={net.wrongChain ? 'Switch to Arc Testnet' : 'Connected to Arc Testnet'}
           >
@@ -67,8 +77,19 @@ export function Header() {
           </button>
         )}
 
+        <button
+          type="button"
+          onClick={onAssistant}
+          aria-label="Open the Payment Assistant"
+          className="hidden min-h-[40px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--field)] px-3.5 text-sm font-semibold text-[var(--ink-2)] transition hover:bg-[var(--hover)] sm:inline-flex"
+        >
+          <Sparkles className="size-4 text-[var(--accent-hover)]" />
+          <span className="hidden xl:inline">Assistant</span>
+        </button>
+        <ThemeToggle />
+
         {!net.isConnected ? (
-          <button type="button" className="btn btn-primary" onClick={wallet.open} disabled={connecting}>
+          <button type="button" className="btn btn-primary !min-h-[40px]" onClick={wallet.open} disabled={connecting}>
             {connecting ? <Loader2 className="size-4 animate-spin" /> : <Wallet className="size-4" />}
             {connecting ? 'Connecting…' : 'Connect wallet'}
           </button>
@@ -76,7 +97,7 @@ export function Header() {
           <div className="relative" ref={ref}>
             <button
               type="button"
-              className="btn btn-ghost gap-2"
+              className="btn btn-ghost !min-h-[40px] gap-2 !px-3"
               aria-haspopup="menu"
               aria-expanded={menu}
               onClick={() => setMenu((m) => !m)}
@@ -86,13 +107,13 @@ export function Header() {
               ) : (
                 <span className="size-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
               )}
-              <span className="mono text-xs">{shortAddress(net.address ?? '')}</span>
+              <span className="mono whitespace-nowrap text-xs">{shortAddress(net.address ?? '')}</span>
               <ChevronDown className="size-3.5" />
             </button>
             {menu && (
               <div
                 role="menu"
-                className="absolute right-0 z-40 mt-2 w-60 overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-1.5 shadow-xl"
+                className="absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[var(--shadow-pop)]"
               >
                 <div className="px-3 pb-2 pt-2">
                   <p className="label">Connected with {net.connectorName}</p>
@@ -106,7 +127,7 @@ export function Header() {
                   href={addressUrl(net.address ?? '')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm hover:bg-black/5"
+                  className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm hover:bg-[var(--hover)]"
                 >
                   <ExternalLink className="size-4" /> View on explorer
                 </a>
@@ -134,7 +155,7 @@ function MenuItem({ children, icon, onClick }: { children: React.ReactNode; icon
       type="button"
       role="menuitem"
       onClick={onClick}
-      className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-sm hover:bg-black/5"
+      className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-sm hover:bg-[var(--hover)]"
     >
       {icon}
       {children}

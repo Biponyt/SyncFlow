@@ -138,7 +138,7 @@ function WalletModal({ open, onClose }: { open: boolean; onClose: () => void }) 
           </p>
         )}
         {error && (
-          <p role="alert" className="rounded-xl bg-[rgba(186,43,76,0.08)] p-3 text-xs text-[var(--danger)]">
+          <p role="alert" className="rounded-xl bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger)]">
             {error}
           </p>
         )}

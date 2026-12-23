@@ -37,19 +37,18 @@ export default function AnalyticsPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="display text-2xl font-bold sm:text-3xl">Analytics</h1>
           <p className="mt-1 max-w-[62ch] text-pretty text-sm text-[var(--muted)]">
             Your USDC payment activity on Arc Testnet, calculated from your real transfers.
           </p>
         </div>
-        <div className="inline-flex gap-1 rounded-2xl border border-[var(--border)] bg-white/60 p-1" role="group" aria-label="Time range">
+        <div className="seg" role="group" aria-label="Time range">
           {RANGES.map((r) => (
             <button
               key={r.id}
               type="button"
               aria-pressed={range === r.id}
               onClick={() => setRange(r.id)}
-              className={`min-h-[36px] rounded-xl px-3.5 text-sm font-semibold transition ${range === r.id ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)] hover:bg-white'}`}
+              className="seg-btn"
             >
               {r.label}
             </button>

@@ -32,7 +32,6 @@ export default function GatewayPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="display text-2xl font-bold sm:text-3xl">Circle Gateway</h1>
         <p className="mt-1 max-w-[62ch] text-pretty text-sm text-[var(--muted)]">
           Hold one USDC balance across networks. Deposit once, then spend it on any supported testnet or withdraw it back to your wallet.
         </p>
@@ -46,9 +45,10 @@ export default function GatewayPage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start">
-        <div className="space-y-5">
-          <section className="card p-5 sm:p-6" aria-label="Gateway actions">
-            <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-[var(--surface-muted)] p-1" role="tablist" aria-label="Gateway action">
+        {/* On phones the two columns flatten and `order` puts the balance first, then the actions. */}
+        <div className="contents lg:block lg:space-y-5">
+          <section className="card order-2 p-5 sm:p-6 lg:order-none" aria-label="Gateway actions">
+            <div className="seg mb-4 grid w-full grid-cols-3" role="tablist" aria-label="Gateway action">
               {MODES.map((m) => (
                 <button
                   key={m.id}
@@ -56,7 +56,7 @@ export default function GatewayPage() {
                   role="tab"
                   aria-selected={mode === m.id}
                   onClick={() => setMode(m.id)}
-                  className={`min-h-[44px] rounded-xl text-sm font-semibold transition ${mode === m.id ? 'bg-white shadow-sm' : 'text-[var(--muted)]'}`}
+                  className="seg-btn !min-h-[40px]"
                 >
                   {m.label}
                 </button>
@@ -66,13 +66,21 @@ export default function GatewayPage() {
             {mode === 'spend' && <SpendForm actions={actions} balances={balances.data} />}
             {mode === 'withdraw' && <WithdrawForm actions={actions} balances={balances.data} pending={pending.data} />}
           </section>
-          <NetworkInfoCard networks={networks.data} loading={networks.isLoading} failed={networks.isError} />
+          <div className="order-4 lg:order-none">
+            <NetworkInfoCard networks={networks.data} loading={networks.isLoading} failed={networks.isError} />
+          </div>
         </div>
 
-        <div className="space-y-5">
-          <BalanceDashboard balances={balances} />
-          <GatewayHistory />
-          <GasStatus />
+        <div className="contents lg:block lg:space-y-5">
+          <div className="order-1 lg:order-none">
+            <BalanceDashboard balances={balances} />
+          </div>
+          <div className="order-3 lg:order-none">
+            <GatewayHistory />
+          </div>
+          <div className="order-5 lg:order-none">
+            <GasStatus />
+          </div>
         </div>
       </div>
     </div>

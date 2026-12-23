@@ -128,7 +128,7 @@ export function SplitPanel({ initial }: { initial?: SplitInitial[] }) {
   return (
     <div className="space-y-4">
       {!SPLIT_ADDRESS && (
-        <p role="alert" className="rounded-xl bg-[rgba(186,43,76,0.08)] p-3 text-xs text-[var(--danger)]">
+        <p role="alert" className="rounded-xl bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger)]">
           The split contract address is not configured. Set VITE_SYNCFLOW_SPLIT_ADDRESS in .env and restart the dev server.
         </p>
       )}
@@ -145,7 +145,7 @@ export function SplitPanel({ initial }: { initial?: SplitInitial[] }) {
                     type="button"
                     aria-label={`Remove recipient ${idx + 1}`}
                     onClick={() => setRows((rs) => rs.filter((r) => r.id !== row.id))}
-                    className="flex size-8 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-black/5"
+                    className="flex size-8 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--hover)]"
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -170,7 +170,7 @@ export function SplitPanel({ initial }: { initial?: SplitInitial[] }) {
                   placeholder="0.00"
                   aria-label={`Recipient ${idx + 1} amount`}
                   autoComplete="off"
-                  className="display min-h-[44px] w-full bg-transparent text-lg font-semibold tabular-nums outline-none placeholder:text-slate-300"
+                  className="display min-h-[44px] w-full bg-transparent text-lg font-semibold tabular-nums outline-none placeholder:text-[var(--placeholder)]"
                 />
                 <span className="text-xs font-semibold text-[var(--subtle)]">USDC</span>
               </div>

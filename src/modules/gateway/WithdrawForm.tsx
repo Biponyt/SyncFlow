@@ -58,7 +58,7 @@ export function WithdrawForm({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl bg-[rgba(255,196,77,0.14)] p-3 text-xs text-[var(--ink-2)]">
+      <div className="rounded-2xl bg-[var(--warn-bg)] p-3 text-xs text-[var(--ink-2)]">
         A Gateway withdrawal is Circle's trustless exit. It starts a delay (about 7 days), and USDC in withdrawal can no longer be spent. For everyday moves, use Spend.
       </div>
 

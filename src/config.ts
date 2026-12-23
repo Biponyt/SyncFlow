@@ -31,7 +31,8 @@ import { coinbaseWallet, injected, walletConnect } from 'wagmi/connectors'
 import { requireChain } from './onchain-facts'
 import { registerChain } from './tracing'
 
-const rpc = (chainId: number) => requireChain(chainId).rpcUrls[0]
+// The Ethereum Sepolia public RPC in the facts list rate-limits browsers (HTTP 429 without CORS headers), so reads use PublicNode.
+const rpc = (chainId: number) => (chainId === 11155111 ? 'https://ethereum-sepolia-rpc.publicnode.com' : requireChain(chainId).rpcUrls[0])
 
 // Pre-register chain RPC URLs so trace events show correct chain names immediately
 registerChain(arcTestnet.id, rpc(arcTestnet.id))
@@ -53,6 +54,8 @@ export const config = createConfig({
           walletConnect({
             projectId: walletConnectProjectId,
             showQrModal: true,
+            // The WalletConnect modal is third-party: it takes the theme that is active when the app starts.
+            qrModalOptions: { themeMode: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' },
             metadata: {
               name: 'SyncFlow',
               description: 'Send, receive, and split USDC on Arc Testnet',

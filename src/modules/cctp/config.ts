@@ -18,6 +18,9 @@ import {
 } from 'viem/chains'
 import { buildTxExplorerUrl, getChain, getUsdc } from '@/onchain-facts'
 
+// The Ethereum Sepolia public RPC in the facts list rate-limits browsers (HTTP 429 without CORS headers), so reads use PublicNode.
+const ETH_SEPOLIA_RPC = 'https://ethereum-sepolia-rpc.publicnode.com'
+
 export interface CctpChain {
   key: string
   chainId: number
@@ -46,7 +49,7 @@ export const CCTP_CHAINS: readonly CctpChain[] = DEFS.map(([key, viem]) => {
   if (!fact || !fact.isTestnet || usdc === undefined || fact.cctpDomain === undefined) {
     throw new Error(`CCTP: chain ${key} (${viem.id}) is missing testnet, USDC, or CCTP domain facts`)
   }
-  return { key, chainId: viem.id, name: fact.name, domain: fact.cctpDomain, usdc: usdc.address as Address, rpcUrl: fact.rpcUrls[0], viem }
+  return { key, chainId: viem.id, name: fact.name, domain: fact.cctpDomain, usdc: usdc.address as Address, rpcUrl: viem.id === 11155111 ? ETH_SEPOLIA_RPC : fact.rpcUrls[0], viem }
 })
 
 export const CCTP_DEFAULT_FROM = 'Arc_Testnet'

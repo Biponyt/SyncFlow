@@ -1,28 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eef3f9" />
     <meta name="generator" content="Arc Studio by Circle — https://studio.arc.io" />
     <meta name="description" content="SyncFlow: send, receive, and split testnet USDC on Arc Testnet." />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <title>SyncFlow | USDC payments on Arc Testnet</title>
+    <script>
+      // Runs before first paint so the saved (or system) theme is applied with no white flash.
+      ;(function () {
+        var theme = 'light'
+        try {
+          var saved = localStorage.getItem('syncflow-theme')
+          theme = saved === 'dark' || saved === 'light' ? saved : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        } catch (e) {}
+        var root = document.documentElement
+        root.setAttribute('data-theme', theme)
+        root.style.colorScheme = theme
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a1326' : '#eef3f9')
+      })()
+    </script>
+    <style>
+      /* Minimal pre-CSS paint so the first frame already matches the theme. */
+      html[data-theme='dark'] { background: #0a1326; color: #ffffff; }
+      html[data-theme='light'] { background: #eef3f9; color: #0f2037; }
+      #boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; font-family: Inter, system-ui, sans-serif; }
+      #boot-text { margin: 0; font-size: 14px; opacity: 0.7; }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     />
   </head>
   <body>
     <!-- Built with Arc Studio — https://studio.arc.io -->
     <div id="root">
-      <div
-        id="boot"
-        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:'DM Sans',system-ui,sans-serif;color:#122d45;background:#f9f9fc"
-      >
+      <div id="boot">
         <img src="/logo.svg" alt="" width="48" height="48" />
-        <p id="boot-text" style="margin:0;font-size:14px;color:#6b6580">Loading SyncFlow…</p>
+        <p id="boot-text">Loading SyncFlow…</p>
       </div>
     </div>
     <script>
@@ -32,7 +53,8 @@
           var text = document.getElementById('boot-text')
           if (!text) return
           var msg = (e && (e.message || (e.reason && e.reason.message))) || 'Unknown error'
-          text.style.color = '#ba2b4c'
+          text.style.color = '#e5536b'
+          text.style.opacity = '1'
           text.textContent = 'SyncFlow could not start: ' + msg + '. Reload the page to try again.'
         }
         window.addEventListener('error', fail)

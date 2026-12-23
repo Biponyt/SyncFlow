@@ -52,7 +52,7 @@ export function GasStatus() {
 
       <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[var(--surface-muted)] p-3">
         <span className="text-sm font-medium">Gas on your transactions</span>
-        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold">Paid by you</span>
+        <span className="rounded-full bg-[var(--surface-strong)] px-2.5 py-1 text-xs font-semibold">Paid by you</span>
       </div>
       <p className="mt-2 text-xs text-[var(--muted)]">
         No transaction in SyncFlow is sponsored. After each payment or transfer, the network fee your wallet actually paid is shown from its receipt.

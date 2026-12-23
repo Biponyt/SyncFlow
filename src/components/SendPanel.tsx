@@ -21,6 +21,12 @@ interface SendPanelProps {
   onScan: () => void
 }
 
+/** A share of the balance, never more than the spendable maximum (which keeps a small fee reserve). */
+function percentOf(balance: bigint, pct: number, max: bigint | undefined): bigint {
+  const part = (balance * BigInt(pct)) / 100n
+  return max !== undefined && part > max ? max : part
+}
+
 export function SendPanel({ prefill, onScan }: SendPanelProps) {
   const net = useArcNetwork()
   const balance = useUsdcBalance()
@@ -104,14 +110,14 @@ export function SendPanel({ prefill, onScan }: SendPanelProps) {
             id="send-to"
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            placeholder="0x… wallet address"
+            placeholder="Enter wallet address (0x…)"
             spellCheck={false}
             autoComplete="off"
             autoCapitalize="off"
             aria-invalid={touched && Boolean(toError)}
-            className="mono min-h-[48px] w-full bg-transparent px-4 text-sm outline-none placeholder:text-[var(--subtle)]"
+            className="mono min-h-[48px] w-full min-w-0 bg-transparent px-4 text-sm outline-none placeholder:text-[var(--placeholder)]"
           />
-          <button type="button" onClick={onScan} aria-label="Scan a QR code" className="flex size-10 shrink-0 items-center justify-center rounded-xl hover:bg-black/5">
+          <button type="button" onClick={onScan} aria-label="Scan a QR code" className="flex size-10 shrink-0 items-center justify-center rounded-xl hover:bg-[var(--hover)]">
             <ScanLine className="size-5" />
           </button>
         </div>
@@ -122,8 +128,8 @@ export function SendPanel({ prefill, onScan }: SendPanelProps) {
         <label htmlFor="send-amount" className="label">
           Amount
         </label>
-        <div className={`inner mt-1.5 p-4 ${touched && amountError ? 'invalid' : ''}`}>
-          <div className="flex items-baseline gap-2">
+        <div className={`inner mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 ${touched && amountError ? 'invalid' : ''}`}>
+          <div className="flex min-w-0 flex-1 basis-24 items-baseline gap-2">
             <input
               id="send-amount"
               inputMode="decimal"
@@ -132,22 +138,36 @@ export function SendPanel({ prefill, onScan }: SendPanelProps) {
               placeholder="0.00"
               autoComplete="off"
               aria-invalid={touched && Boolean(amountError)}
-              className="display w-full bg-transparent text-4xl font-bold tabular-nums outline-none placeholder:text-slate-300"
+              className="display w-full min-w-0 bg-transparent text-2xl font-bold tabular-nums outline-none placeholder:text-[var(--placeholder)]"
             />
             <span className="text-sm font-semibold text-[var(--subtle)]">USDC</span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs">
-            <span className="text-[var(--subtle)]">Network fee is paid in USDC</span>
+          <div className="flex items-center gap-1.5" role="group" aria-label="Amount shortcuts">
+            {[25, 50].map((p) => (
+              <button
+                key={p}
+                type="button"
+                disabled={balance.raw === undefined || balance.raw === 0n}
+                onClick={() => balance.raw !== undefined && setAmount(formatUsdc(percentOf(balance.raw, p, max)))}
+                className="chip chip-pill !px-2.5 disabled:opacity-40"
+              >
+                {p}%
+              </button>
+            ))}
             <button
               type="button"
               disabled={max === undefined || max === 0n}
               onClick={() => max !== undefined && setAmount(formatUsdc(max))}
-              className="font-semibold text-[var(--accent-hover)] disabled:opacity-40"
+              className="chip chip-pill !px-2.5 disabled:opacity-40"
             >
-              {balance.raw !== undefined ? `Balance ${formatUsdcDisplay(balance.raw)} · Max` : 'Balance unavailable'}
+              Max
             </button>
           </div>
         </div>
+        <p className="mt-1.5 flex items-center justify-between gap-2 text-xs text-[var(--subtle)]">
+          <span>{balance.raw !== undefined ? `Balance ${formatUsdcDisplay(balance.raw)} USDC` : 'Balance unavailable'}</span>
+          <span>Network fee is paid in USDC</span>
+        </p>
         {touched && amountError && <p className="mt-1.5 text-xs text-[var(--danger)]">{amountError}</p>}
       </div>
 

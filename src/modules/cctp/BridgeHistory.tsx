@@ -9,9 +9,9 @@ import type { useCctpBridge } from './useBridge'
 import { useCctpProgress } from './useProgress'
 
 const STATUS_STYLE = {
-  pending: { text: 'Pending', cls: 'bg-[rgba(255,196,77,0.22)] text-[var(--warn)]' },
-  completed: { text: 'Completed', cls: 'bg-[rgba(26,128,71,0.1)] text-[var(--success)]' },
-  failed: { text: 'Failed', cls: 'bg-[rgba(186,43,76,0.1)] text-[var(--danger)]' },
+  pending: { text: 'Pending', cls: 'bg-[var(--warn-bg)] text-[var(--warn)]' },
+  completed: { text: 'Completed', cls: 'bg-[var(--success-bg)] text-[var(--success)]' },
+  failed: { text: 'Failed', cls: 'bg-[var(--danger-bg)] text-[var(--danger)]' },
 } as const
 
 export function BridgeHistory({ bridge }: { bridge: ReturnType<typeof useCctpBridge> }) {
@@ -86,13 +86,13 @@ function TransferCard({ transfer: t, bridge }: { transfer: CctpTransfer; bridge:
         </div>
       )}
 
-      <dl className="grid grid-cols-1 gap-1.5 rounded-xl bg-white/60 p-3 text-xs sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-1.5 rounded-xl bg-[var(--field)] p-3 text-xs sm:grid-cols-2">
         <HashRow label={`Source tx (${cctpChainName(t.from)})`} chain={t.from} hash={burnTx} />
         <HashRow label={`Destination tx (${cctpChainName(t.to)})`} chain={t.to} hash={mintTx} />
       </dl>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-[rgba(186,43,76,0.08)] p-3 text-xs text-[var(--danger)]">
+        <p role="alert" className="rounded-xl bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger)]">
           {error}
         </p>
       )}

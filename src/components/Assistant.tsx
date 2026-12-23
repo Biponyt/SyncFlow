@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowUp, Sparkles } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import { useAccount } from 'wagmi'
 import { useAnalyticsData } from '@/hooks/useAnalyticsData'
 import { useUsdcBalance } from '@/hooks/useUsdcBalance'
@@ -177,7 +177,7 @@ export function Assistant({ open, onClose, onAction }: { open: boolean; onClose:
         {messages.length === 0 && (
           <div className="flex flex-wrap gap-2">
             {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-[var(--border)] bg-white px-3 py-1.5 text-left text-xs font-medium text-[var(--ink-2)] transition hover:border-[var(--focus)]">
+              <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-[var(--border)] bg-[var(--surface-strong)] px-3 py-1.5 text-left text-xs font-medium text-[var(--ink-2)] transition hover:border-[var(--focus)]">
                 {s}
               </button>
             ))}
@@ -185,7 +185,7 @@ export function Assistant({ open, onClose, onAction }: { open: boolean; onClose:
         )}
         {messages.map((m) => (
           <div key={m.id} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
-            <div className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm ${m.role === 'user' ? 'bg-[var(--accent)] text-white' : 'border border-[var(--border)] bg-white text-[var(--ink)]'}`}>
+            <div className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm ${m.role === 'user' ? 'bg-[var(--accent)] text-white' : 'border border-[var(--border)] bg-[var(--surface-strong)] text-[var(--ink)]'}`}>
               <p className="whitespace-pre-line break-words">{m.text}</p>
               {m.action && (
                 <button type="button" className="btn btn-primary mt-2.5 w-full" onClick={() => run(m.action!.run)}>
@@ -210,7 +210,7 @@ export function Assistant({ open, onClose, onAction }: { open: boolean; onClose:
             placeholder="e.g. send 5 USDC to 0x…"
             autoComplete="off"
             spellCheck={false}
-            className="min-h-[44px] w-full bg-transparent px-4 text-sm outline-none placeholder:text-slate-400"
+            className="min-h-[44px] w-full bg-transparent px-4 text-sm outline-none placeholder:text-[var(--placeholder)]"
           />
         </div>
         <button type="submit" aria-label="Send message" disabled={!input.trim()} className="btn btn-primary !min-h-[44px] !w-11 shrink-0 !p-0">
@@ -218,13 +218,5 @@ export function Assistant({ open, onClose, onAction }: { open: boolean; onClose:
         </button>
       </form>
     </Sheet>
-  )
-}
-
-export function AssistantButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[var(--border)] bg-white/70 px-4 text-sm font-semibold text-[var(--ink)] transition hover:bg-white">
-      <Sparkles className="size-4 text-[var(--accent-hover)]" /> Assistant
-    </button>
   )
 }

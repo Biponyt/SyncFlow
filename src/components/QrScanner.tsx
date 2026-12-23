@@ -142,7 +142,7 @@ function ScannerBody({ onResult }: { onResult: (result: ScanResult) => void }) {
 
         <p className="text-center text-xs text-[var(--muted)]">Point the camera at a wallet address or USDC payment QR code.</p>
         {scanMessage && (
-          <p role="alert" className="rounded-xl bg-[rgba(186,43,76,0.08)] p-3 text-xs text-[var(--danger)]">
+          <p role="alert" className="rounded-xl bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger)]">
             {scanMessage}
           </p>
         )}

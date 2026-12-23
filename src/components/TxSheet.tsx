@@ -138,7 +138,7 @@ function Status({ icon, title, body, hash }: { icon: React.ReactNode; title: str
           href={txUrl(hash)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mono mt-1 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-white/70 px-3 py-1.5 text-xs text-[var(--accent-hover)]"
+          className="mono mt-1 inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--field)] px-3 py-1.5 text-xs text-[var(--accent-hover)]"
         >
           {shortAddress(hash)}
           <ExternalLink className="size-3" />

@@ -24,7 +24,7 @@ export function NetworkSelect({ id, label, value, onChange, options }: NetworkSe
           id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="min-h-[48px] w-full cursor-pointer appearance-none bg-transparent pl-4 pr-10 text-sm font-semibold outline-none"
+          className="min-h-[48px] w-full cursor-pointer appearance-none bg-transparent pl-3 pr-8 text-[13px] font-semibold outline-none sm:pl-4 sm:pr-10 sm:text-sm"
         >
           {chains.map((c) => (
             <option key={c.key} value={c.key}>
@@ -65,7 +65,7 @@ export function AmountInput({ id, value, onChange, scope, available, connected, 
             onChange={(e) => onChange(sanitizeAmountInput(e.target.value))}
             placeholder="0.00"
             autoComplete="off"
-            className="display w-full bg-transparent text-4xl font-bold tabular-nums outline-none placeholder:text-slate-300"
+            className="display w-full bg-transparent text-4xl font-bold tabular-nums outline-none placeholder:text-[var(--placeholder)]"
           />
           <span className="text-sm font-semibold text-[var(--subtle)]">USDC</span>
         </div>

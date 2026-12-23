@@ -12,6 +12,7 @@ Built with [Arc Studio](https://studio.arc.io)
 - QR codes for your address or a specific USDC amount, and a scanner to pay from a QR code
 - Split payments to several wallets in one transaction, with the total shown before you confirm
 - Transaction history with status, amounts, dates, and explorer links
+- **Premium dashboard design** with light and dark themes (Sun / Moon toggle, saved in your browser and applied before the page paints). Desktop has a fixed left sidebar and a card dashboard; phones get a bottom navigation bar. Charts and the Arc Testnet status card read live data from your transfers and the network
 - **Payment Assistant**: type a request in plain English, such as "send 5 USDC to 0x…", "split 30 USDC between 0x…, 0x… and 0x…" or "bridge 10 USDC from Arc to Base Sepolia", and it fills in the right form for you to review. It also answers questions about your activity ("how much did I send this week?"). It never sends anything itself, and it runs in your browser
 - **Analytics** page: totals sent and received, net flow, average and largest transfers, daily volume, and top senders and recipients, calculated from your real USDC transfers on Arc Testnet
 - **CCTP V2 Bridge** page: pick a source and destination testnet, enter a USDC amount, and bridge with Circle CCTP V2. Wallet confirmation, a live fee quote, and burn, attestation and mint progress with source and destination transaction links

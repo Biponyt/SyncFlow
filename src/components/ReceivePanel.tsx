@@ -66,7 +66,7 @@ export function ReceivePanel() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col items-center gap-3">
-        <div className="rounded-3xl border border-[var(--border)] bg-white p-3 shadow-sm">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface-strong)] p-3 shadow-sm">
           {qr ? (
             <img src={qr} alt={`QR code to pay ${address}`} className="size-52 sm:size-56" width={224} height={224} />
           ) : (
@@ -98,7 +98,7 @@ export function ReceivePanel() {
             onChange={(e) => setAmount(sanitizeAmountInput(e.target.value))}
             placeholder="0.00"
             autoComplete="off"
-            className="display min-h-[48px] w-full bg-transparent text-xl font-semibold tabular-nums outline-none placeholder:text-slate-300"
+            className="display min-h-[48px] w-full bg-transparent text-xl font-semibold tabular-nums outline-none placeholder:text-[var(--placeholder)]"
           />
           <span className="text-sm font-semibold text-[var(--subtle)]">USDC</span>
         </div>

@@ -15,9 +15,9 @@ const KIND_LABEL: Record<GatewayKind, string> = {
 }
 
 const STATUS_STYLE = {
-  pending: { text: 'Pending', cls: 'bg-[rgba(255,196,77,0.22)] text-[var(--warn)]' },
-  completed: { text: 'Completed', cls: 'bg-[rgba(26,128,71,0.1)] text-[var(--success)]' },
-  failed: { text: 'Failed', cls: 'bg-[rgba(186,43,76,0.1)] text-[var(--danger)]' },
+  pending: { text: 'Pending', cls: 'bg-[var(--warn-bg)] text-[var(--warn)]' },
+  completed: { text: 'Completed', cls: 'bg-[var(--success-bg)] text-[var(--success)]' },
+  failed: { text: 'Failed', cls: 'bg-[var(--danger-bg)] text-[var(--danger)]' },
 } as const
 
 export function GatewayHistory() {
@@ -97,7 +97,7 @@ function Card({ item: t }: { item: GatewayTransfer }) {
         </div>
       )}
 
-      <dl className="grid grid-cols-1 gap-1.5 rounded-xl bg-white/60 p-3 text-xs sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-1.5 rounded-xl bg-[var(--field)] p-3 text-xs sm:grid-cols-2">
         {t.kind === 'spend' ? (
           <>
             <Detail label="Transfer ID" value={t.transferId ? shortAddress(t.transferId) : undefined} />
@@ -112,7 +112,7 @@ function Card({ item: t }: { item: GatewayTransfer }) {
       </dl>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-[rgba(186,43,76,0.08)] p-3 text-xs text-[var(--danger)]">
+        <p role="alert" className="rounded-xl bg-[var(--danger-bg)] p-3 text-xs text-[var(--danger)]">
           {error}
         </p>
       )}

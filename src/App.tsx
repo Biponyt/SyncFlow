@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
 import { BalanceCard, type Tab } from '@/components/BalanceCard'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Header } from '@/components/Header'
 import { History } from '@/components/History'
 import { QrScanner, type ScanResult } from '@/components/QrScanner'
@@ -19,6 +20,14 @@ const TITLES: Record<Tab, { title: string; hint: string }> = {
 }
 
 export default function App() {
+  return (
+    <ErrorBoundary>
+      <Dashboard />
+    </ErrorBoundary>
+  )
+}
+
+function Dashboard() {
   const [tab, setTab] = useState<Tab>('send')
   const [scanning, setScanning] = useState(false)
   const [prefill, setPrefill] = useState<Prefill | null>(null)

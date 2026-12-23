@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="blue" x1="20" y1="25" x2="56" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2d9be0" />
+      <stop offset="1" stop-color="#0b4fa8" />
+    </linearGradient>
+    <linearGradient id="blueArrow" x1="30" y1="75" x2="58" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a6fc4" />
+      <stop offset="1" stop-color="#45c8e0" />
+    </linearGradient>
+    <linearGradient id="green" x1="48" y1="44" x2="72" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4cc9a0" />
+      <stop offset="1" stop-color="#0a7f95" />
+    </linearGradient>
+    <linearGradient id="greenArrow" x1="50" y1="42" x2="82" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0aa89c" />
+      <stop offset="1" stop-color="#2fc4b2" />
+    </linearGradient>
+  </defs>
+  <!-- Upper blue curve -->
+  <path d="M61 30 C50 17 29 21 30 37 C31 49 45 53 57 57" stroke="url(#blue)" stroke-width="10" stroke-linecap="butt" stroke-linejoin="round" />
+  <!-- Lower blue curve and arrow -->
+  <path d="M31 54 C17 61 16 79 31 80 C41 81 50 73 55 64" stroke="url(#blueArrow)" stroke-width="10" stroke-linecap="butt" stroke-linejoin="round" />
+  <path d="M41 57.5 L58.5 57.5 L56.5 69 Z" fill="url(#blueArrow)" />
+  <!-- Green loop -->
+  <path d="M52 46.5 H59 C77 45 82 64 69 73 C60 79 51 77 45 74" stroke="url(#green)" stroke-width="10" stroke-linecap="butt" stroke-linejoin="round" />
+  <!-- Green arrow -->
+  <path d="M47 43 L70 27" stroke="url(#greenArrow)" stroke-width="9" stroke-linecap="round" />
+  <path d="M60.5 21 L82 21 L76 40.5 Z" fill="url(#greenArrow)" stroke="url(#greenArrow)" stroke-width="1.5" stroke-linejoin="round" />
+</svg>

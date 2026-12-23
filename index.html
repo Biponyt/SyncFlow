@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content="Arc Studio by Circle — https://studio.arc.io" />
     <meta name="description" content="SyncFlow: send, receive, and split testnet USDC on Arc Testnet." />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <title>SyncFlow | USDC payments on Arc Testnet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +16,29 @@
   </head>
   <body>
     <!-- Built with Arc Studio — https://studio.arc.io -->
-    <div id="root"></div>
+    <div id="root">
+      <div
+        id="boot"
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:'DM Sans',system-ui,sans-serif;color:#122d45;background:#f9f9fc"
+      >
+        <img src="/logo.svg" alt="" width="48" height="48" />
+        <p id="boot-text" style="margin:0;font-size:14px;color:#6b6580">Loading SyncFlow…</p>
+      </div>
+    </div>
+    <script>
+      // If the app fails before React mounts, show a message instead of a blank page.
+      (function () {
+        function fail(e) {
+          var text = document.getElementById('boot-text')
+          if (!text) return
+          var msg = (e && (e.message || (e.reason && e.reason.message))) || 'Unknown error'
+          text.style.color = '#ba2b4c'
+          text.textContent = 'SyncFlow could not start: ' + msg + '. Reload the page to try again.'
+        }
+        window.addEventListener('error', fail)
+        window.addEventListener('unhandledrejection', fail)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

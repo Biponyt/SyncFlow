@@ -10,11 +10,8 @@ import { useWalletModal } from './WalletModal'
 function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="#122d45" />
-        <path d="M8 12.5h11.5a3.5 3.5 0 0 1 0 7H12.5a3.5 3.5 0 0 0 0 7" stroke="#acc6e9" strokeWidth="2.4" strokeLinecap="round" transform="translate(0 -3.5)" />
-        <circle cx="23.5" cy="9" r="2" fill="#fffcf7" />
-      </svg>
+      <img src="/logo.svg" alt="" width={40} height={40} className="size-10 shrink-0" />
+
       <span className="display text-xl font-bold">SyncFlow</span>
     </div>
   )

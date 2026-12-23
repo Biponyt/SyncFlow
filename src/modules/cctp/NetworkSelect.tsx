@@ -1,17 +1,14 @@
 import { ChevronDown } from 'lucide-react'
-import { XCHAINS } from '@/lib/crosschain'
+import { CCTP_CHAINS } from './config'
 
-interface ChainSelectProps {
+interface NetworkSelectProps {
   id: string
   label: string
   value: string
   onChange: (key: string) => void
-  /** Chain keys to offer; defaults to every supported testnet. */
-  options?: readonly string[]
 }
 
-export function ChainSelect({ id, label, value, onChange, options }: ChainSelectProps) {
-  const chains = options ? XCHAINS.filter((c) => options.includes(c.key)) : XCHAINS
+export function NetworkSelect({ id, label, value, onChange }: NetworkSelectProps) {
   return (
     <div>
       <label htmlFor={id} className="label">
@@ -24,7 +21,7 @@ export function ChainSelect({ id, label, value, onChange, options }: ChainSelect
           onChange={(e) => onChange(e.target.value)}
           className="min-h-[48px] w-full cursor-pointer appearance-none bg-transparent pl-4 pr-10 text-sm font-semibold outline-none"
         >
-          {chains.map((c) => (
+          {CCTP_CHAINS.map((c) => (
             <option key={c.key} value={c.key}>
               {c.name}
             </option>

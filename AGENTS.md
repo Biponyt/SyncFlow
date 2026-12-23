@@ -31,10 +31,9 @@ SyncFlow is a USDC payment dashboard for Arc Testnet: connect MetaMask or Wallet
 - `src/hooks/useHistory.ts` - history from the Arc Testnet explorer API (Blockscout)
 - `src/lib/paymentUri.ts` - QR payload (EIP-681 style) build and parse
 - `src/lib/txLog.ts` - per-wallet pending/failed payments kept in localStorage
-- `src/components/CrossChainView.tsx` - lazy-loaded Cross-chain section: `BridgePanel` (CCTP V2), `GatewayPanel` (unified balance), `TransferTracker`, `GasStatus`
-- `src/hooks/useCrossChain.ts` - wallet-signed bridge, retry, Gateway deposit and spend through Circle App Kit (`src/lib/circle.ts`); every bridge uses Circle's Forwarding Service for the destination mint
-- `src/lib/transferProgress.ts` - transfer status from chain RPC receipts, Circle Iris (CCTP attestation, forward state) and the Gateway transfer API; `src/lib/transferStore.ts` keeps transfers per wallet in localStorage
-- `src/lib/crosschain.ts` - the 8 supported testnets (Arc, Ethereum, Base, Arbitrum, Avalanche, OP, Polygon Amoy, Unichain Sepolia), checked against onchain facts at load
+- `src/modules/cctp/` - CCTP V2 Bridge page (`BridgePage.tsx`), fully self-contained: `config.ts` (8 testnets, Iris API), `circle.ts` (its own App Kit instance and wallet adapter), `store.ts` (localStorage key `syncflow:cctp:transfers:v1`), `progress.ts` (burn, attestation and mint status from RPC receipts and Circle Iris), `useBridge.ts` (wallet-signed bridge, retry, quote, balance). Every bridge uses Circle's Forwarding Service for the destination mint.
+- `src/modules/gateway/` - Circle Gateway page (`GatewayPage.tsx`), fully self-contained: `config.ts`, `circle.ts` (its own App Kit instance and wallet adapter), `store.ts` (key `syncflow:gateway:transfers:v1`), `progress.ts` (receipts and the Gateway transfer API), `useGateway.ts` (deposit, spend, start and complete withdrawal), `useBalances.ts` (unified balance, network info from App Kit chain definitions, pending withdrawals read from the Gateway Wallet contract).
+- RULE: the two modules never import from each other and share no transaction, store, or SDK code. They share only the wallet chooser, `src/lib/format.ts`, `src/lib/errors.ts`, onchain facts, and the read-only `GasStatus` card.
 - Gas sponsorship: NOT active. Circle Paymaster (v0.7, v0.8) has no code on Arc Testnet (checked with eth_getCode); Gas Station only sponsors Circle SCA wallets with a Console policy. Never label a transaction sponsored unless a paymaster or Gas Station actually paid.
 - `src/config.ts` - wagmi config (Arc Testnet, injected, Coinbase, WalletConnect when a project ID is set)
 

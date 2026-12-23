@@ -1,25 +1,23 @@
 import { useMemo, useState } from 'react'
 import { ArrowDownUp, Loader2 } from 'lucide-react'
 import { useAccount } from 'wagmi'
-import { useBridgeEstimate, useCrossChain } from '@/hooks/useCrossChain'
-import { useChainUsdcBalance } from '@/hooks/useChainUsdcBalance'
-import { ARC_KEY, xchainName } from '@/lib/crosschain'
+import { useWalletModal } from '@/components/WalletModal'
 import { formatUsdcDisplay, isValidAddress, sanitizeAmountInput } from '@/lib/format'
 import { formatUsdc, parseUsdc } from '@/onchain-money'
-import { ChainSelect } from './ChainSelect'
-import { useWalletModal } from './WalletModal'
+import { CCTP_DEFAULT_FROM, CCTP_DEFAULT_TO, cctpChainName } from './config'
+import { NetworkSelect } from './NetworkSelect'
+import { useCctpBalance, useCctpBridge, useCctpQuote } from './useBridge'
 
-export function BridgePanel() {
+export function BridgeForm({ bridge }: { bridge: ReturnType<typeof useCctpBridge> }) {
   const { address, isConnected } = useAccount()
   const wallet = useWalletModal()
-  const cross = useCrossChain()
-  const [from, setFrom] = useState(ARC_KEY)
-  const [to, setTo] = useState('Base_Sepolia')
+  const [from, setFrom] = useState(CCTP_DEFAULT_FROM)
+  const [to, setTo] = useState(CCTP_DEFAULT_TO)
   const [amount, setAmount] = useState('')
   const [recipient, setRecipient] = useState('')
   const [touched, setTouched] = useState(false)
 
-  const balance = useChainUsdcBalance(from, address)
+  const balance = useCctpBalance(from, address)
   const effectiveRecipient = recipient.trim() || address || ''
 
   const raw = useMemo(() => {
@@ -37,56 +35,55 @@ export function BridgePanel() {
     : raw === undefined || raw <= 0n
       ? 'Enter a valid USDC amount.'
       : balance.data !== undefined && raw > balance.data
-        ? `Amount is more than your ${xchainName(from)} USDC balance.`
+        ? `Amount is more than your ${cctpChainName(from)} USDC balance.`
         : null
   const formError = sameChain ? 'Choose two different networks.' : !recipientOk ? 'Enter a valid recipient address.' : amountError
 
-  const estimate = useBridgeEstimate({
+  const quoteEnabled = !sameChain && recipientOk && raw !== undefined && raw > 0n
+  const quote = useCctpQuote({
     from,
     to,
     amount: raw !== undefined && raw > 0n ? formatUsdc(raw) : '',
     recipient: effectiveRecipient,
-    enabled: isConnected && !sameChain && recipientOk && raw !== undefined && raw > 0n,
+    enabled: isConnected && quoteEnabled,
   })
 
-  const bridging = cross.busy !== null
-  const canSubmit = !formError && estimate.isSuccess && !bridging
+  const bridging = bridge.busy !== null
+  const canSubmit = !formError && quote.isSuccess && !bridging
 
   const submit = () => {
     setTouched(true)
     if (!canSubmit) return
-    void cross.startBridge({ from, to, amount: formatUsdc(raw as bigint), recipient: effectiveRecipient })
+    void bridge.startBridge({ from, to, amount: formatUsdc(raw as bigint), recipient: effectiveRecipient })
     setAmount('')
-  }
-
-  const flip = () => {
-    setFrom(to)
-    setTo(from)
   }
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-        <ChainSelect id="bridge-from" label="From" value={from} onChange={setFrom} />
+        <NetworkSelect id="cctp-from" label="From" value={from} onChange={setFrom} />
         <button
           type="button"
-          onClick={flip}
+          onClick={() => {
+            setFrom(to)
+            setTo(from)
+          }}
           aria-label="Swap source and destination"
           className="mb-1 flex size-10 items-center justify-center rounded-full border border-[var(--border)] bg-white/80 hover:bg-white"
         >
           <ArrowDownUp className="size-4 rotate-90" />
         </button>
-        <ChainSelect id="bridge-to" label="To" value={to} onChange={setTo} />
+        <NetworkSelect id="cctp-to" label="To" value={to} onChange={setTo} />
       </div>
 
       <div>
-        <label htmlFor="bridge-amount" className="label">
+        <label htmlFor="cctp-amount" className="label">
           Amount
         </label>
         <div className={`inner mt-1.5 p-4 ${touched && amountError ? 'invalid' : ''}`}>
           <div className="flex items-baseline gap-2">
             <input
-              id="bridge-amount"
+              id="cctp-amount"
               inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(sanitizeAmountInput(e.target.value))}
@@ -97,7 +94,7 @@ export function BridgePanel() {
             <span className="text-sm font-semibold text-[var(--subtle)]">USDC</span>
           </div>
           <div className="mt-2 flex items-center justify-between text-xs">
-            <span className="text-[var(--subtle)]">on {xchainName(from)}</span>
+            <span className="text-[var(--subtle)]">on {cctpChainName(from)}</span>
             <button
               type="button"
               disabled={balance.data === undefined || balance.data === 0n}
@@ -112,12 +109,12 @@ export function BridgePanel() {
       </div>
 
       <div>
-        <label htmlFor="bridge-recipient" className="label">
-          Recipient on {xchainName(to)}
+        <label htmlFor="cctp-recipient" className="label">
+          Recipient on {cctpChainName(to)}
         </label>
         <div className={`inner mt-1.5 ${recipient && !recipientOk ? 'invalid' : ''}`}>
           <input
-            id="bridge-recipient"
+            id="cctp-recipient"
             value={recipient}
             onChange={(e) => setRecipient(e.target.value)}
             placeholder={address ?? 'Your connected wallet'}
@@ -130,7 +127,7 @@ export function BridgePanel() {
         <p className="mt-1.5 text-xs text-[var(--subtle)]">Leave empty to receive on your own wallet.</p>
       </div>
 
-      <Quote estimate={estimate} enabled={!sameChain && recipientOk && raw !== undefined && raw > 0n} connected={isConnected} />
+      <Quote quote={quote} show={isConnected && quoteEnabled} />
 
       {!isConnected ? (
         <button type="button" className="btn btn-primary w-full" onClick={wallet.open}>
@@ -149,24 +146,16 @@ export function BridgePanel() {
       )}
       {touched && formError && !amountError && <p className="text-xs text-[var(--danger)]">{formError}</p>}
       <p className="text-xs text-[var(--muted)]">
-        CCTP V2 burns your USDC on {xchainName(from)} and mints it on {xchainName(to)}. Your wallet confirms the approval and the burn;
+        CCTP V2 burns your USDC on {cctpChainName(from)} and mints it on {cctpChainName(to)}. Your wallet confirms the approval and the burn;
         Circle's forwarding service submits the mint, so you need no gas on the destination.
       </p>
     </div>
   )
 }
 
-function Quote({
-  estimate,
-  enabled,
-  connected,
-}: {
-  estimate: ReturnType<typeof useBridgeEstimate>
-  enabled: boolean
-  connected: boolean
-}) {
-  if (!connected || !enabled) return null
-  if (estimate.isLoading) {
+function Quote({ quote, show }: { quote: ReturnType<typeof useCctpQuote>; show: boolean }) {
+  if (!show) return null
+  if (quote.isLoading) {
     return (
       <div className="inner space-y-2 p-4" aria-label="Loading fee quote">
         <div className="skeleton h-3.5 w-1/2" />
@@ -174,14 +163,14 @@ function Quote({
       </div>
     )
   }
-  if (estimate.isError) {
+  if (quote.isError) {
     return (
       <p role="alert" className="rounded-xl bg-[rgba(186,43,76,0.08)] p-3 text-xs text-[var(--danger)]">
-        Circle could not quote this transfer: {(estimate.error).message.slice(0, 180)}
+        Circle could not quote this transfer: {quote.error.message.slice(0, 180)}
       </p>
     )
   }
-  const data = estimate.data
+  const data = quote.data
   if (!data) return null
   const fees = (data.fees ?? []).filter((f) => f.amount !== null)
   const gas = (data.gasFees ?? []).filter((g) => g.fees !== null)

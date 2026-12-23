@@ -12,9 +12,9 @@ Built with [Arc Studio](https://studio.arc.io)
 - QR codes for your address or a specific USDC amount, and a scanner to pay from a QR code
 - Split payments to several wallets in one transaction, with the total shown before you confirm
 - Transaction history with status, amounts, dates, and explorer links
-- Cross-chain USDC with Circle CCTP V2: burn on one testnet, mint on another, with a live fee quote and wallet confirmation
-- Circle Gateway: deposit USDC into one unified balance and spend it on any supported testnet
-- Transfer tracking for burn, attestation and mint (or Gateway deposit and spend), with explorer links and pending, completed and failed states
+- **CCTP V2 Bridge** page: pick a source and destination testnet, enter a USDC amount, and bridge with Circle CCTP V2. Wallet confirmation, a live fee quote, and burn, attestation and mint progress with source and destination transaction links
+- **Circle Gateway** page: one unified USDC balance across testnets, with deposits, cross-chain spends, delayed withdrawals, supported-network details, and transaction status with explorer links
+- The two Circle pages are fully independent: each has its own SDK setup, settings, transaction code, and saved history
 - Honest gas status: every network fee is shown as paid by your wallet. Circle Paymaster is not deployed on Arc Testnet, and Gas Station sponsorship needs a Circle smart-account wallet, so nothing is shown as sponsored
 
 ## Tech stack

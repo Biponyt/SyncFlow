@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Fuel } from 'lucide-react'
-import type { Address } from 'viem'
-import { publicClientFor } from '@/lib/crosschain'
+import { createPublicClient, http, type Address } from 'viem'
+import { getChain } from '@/onchain-facts'
 
 /**
  * Circle contract addresses from developers.circle.com (Paymaster addresses and Gas Station
@@ -13,21 +13,29 @@ const CIRCLE_GAS_CONTRACTS: { name: string; address: Address }[] = [
   { name: 'Circle Gas Station', address: '0x7ceA357B5AC0639F89F9e378a1f03Aa5005C0a25' },
 ]
 
-const CHECK_CHAINS = ['Arc_Testnet', 'Base_Sepolia'] as const
+/** Read-only checks on Arc Testnet and Base Sepolia (where Circle's Paymaster is deployed). */
+const CHECK_CHAINS = { Arc_Testnet: 5042002, Base_Sepolia: 84532 } as const
+type CheckChain = keyof typeof CHECK_CHAINS
 
-function useDeployed(chain: string, address: Address) {
+function clientFor(chain: CheckChain) {
+  const rpc = getChain(CHECK_CHAINS[chain])?.rpcUrls[0]
+  if (!rpc) throw new Error(`No RPC configured for ${chain}`)
+  return createPublicClient({ transport: http(rpc) })
+}
+
+function useDeployed(chain: CheckChain, address: Address) {
   return useQuery({
     queryKey: ['code', chain, address],
     staleTime: 10 * 60_000,
     retry: 1,
     queryFn: async () => {
-      const code = await publicClientFor(chain).getCode({ address })
+      const code = await clientFor(chain).getCode({ address })
       return code !== undefined && code !== '0x'
     },
   })
 }
 
-function Cell({ chain, address }: { chain: string; address: Address }) {
+function Cell({ chain, address }: { chain: CheckChain; address: Address }) {
   const q = useDeployed(chain, address)
   if (q.isLoading) return <span className="skeleton inline-block h-4 w-16 align-middle" />
   if (q.isError) return <span className="text-[var(--subtle)]">Unavailable</span>
@@ -64,7 +72,7 @@ export function GasStatus() {
             {CIRCLE_GAS_CONTRACTS.map((c) => (
               <tr key={c.name} className="border-t border-[var(--border)]">
                 <td className="py-2 pr-2">{c.name}</td>
-                {CHECK_CHAINS.map((chain) => (
+                {(Object.keys(CHECK_CHAINS) as CheckChain[]).map((chain) => (
                   <td key={chain} className="py-2 pr-2">
                     <Cell chain={chain} address={c.address} />
                   </td>

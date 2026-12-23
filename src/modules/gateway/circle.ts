@@ -1,15 +1,14 @@
 import { numberToHex, type Chain, type EIP1193Provider } from 'viem'
 import type { Connector } from 'wagmi'
-import type { AppKit, BridgeParams, UnifiedBalanceChainIdentifier } from '@circle-fin/app-kit'
-import { XCHAINS } from './crosschain'
+import type { AppKit, UnifiedBalanceChainIdentifier } from '@circle-fin/app-kit'
+import { GATEWAY_CHAINS } from './config'
 
-export type BridgeChain = BridgeParams['from']['chain']
-export type GatewayChain = UnifiedBalanceChainIdentifier
+export type GatewayChainId = UnifiedBalanceChainIdentifier
 
-/** Circle App Kit is large, so it loads on first use instead of with the dashboard. */
+/** This module's own Circle App Kit instance. It loads on first use because the SDK is large. */
 let kitPromise: Promise<AppKit> | undefined
 
-export function getKit(): Promise<AppKit> {
+export function getGatewayKit(): Promise<AppKit> {
   kitPromise ??= import('@circle-fin/app-kit').then((m) => new m.AppKit())
   return kitPromise
 }
@@ -56,26 +55,14 @@ function withAddChainFallback(provider: EIP1193Provider, chains: readonly Chain[
   })
 }
 
-/** Viem adapter around the connected wallet's own provider. The wallet signs every transaction. */
-export async function getWalletAdapter(connector: Connector) {
+/** Viem adapter around the connected wallet's own provider. The wallet signs every request. */
+export async function getGatewayWalletAdapter(connector: Connector) {
   const { createViemAdapterFromProvider } = await import('@circle-fin/adapter-viem-v2')
   const provider = (await connector.getProvider()) as EIP1193Provider
   return createViemAdapterFromProvider({
     provider: withAddChainFallback(
       provider,
-      XCHAINS.map((c) => c.viem),
+      GATEWAY_CHAINS.map((c) => c.viem),
     ),
   })
-}
-
-/**
- * Adapter for quotes only. Fee estimates read chain and Circle data and never sign, so an
- * ephemeral in-memory key stands in for the wallet. It is never given funds or used to send.
- */
-export async function getQuoteAdapter() {
-  const [{ createViemAdapterFromPrivateKey }, { generatePrivateKey }] = await Promise.all([
-    import('@circle-fin/adapter-viem-v2'),
-    import('viem/accounts'),
-  ])
-  return createViemAdapterFromPrivateKey({ privateKey: generatePrivateKey() })
 }

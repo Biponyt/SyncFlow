@@ -19,18 +19,20 @@ const TITLES: Record<Tab, { title: string; hint: string }> = {
   split: { title: 'Split payment', hint: 'Pay several wallets in one transaction.' },
 }
 
-// Circle App Kit is large, so the cross-chain section loads only when it is opened.
-const CrossChainView = lazy(() => import('@/components/CrossChainView'))
+// Circle App Kit is large, so each Circle module loads only when its page is opened.
+const BridgePage = lazy(() => import('@/modules/cctp/BridgePage'))
+const GatewayPage = lazy(() => import('@/modules/gateway/GatewayPage'))
 
 const VIEWS = [
   { id: 'payments', label: 'Payments' },
-  { id: 'crosschain', label: 'Cross-chain' },
+  { id: 'cctp', label: 'CCTP V2 Bridge' },
+  { id: 'gateway', label: 'Circle Gateway' },
 ] as const
 
 function CrossChainFallback() {
   return (
     <div className="card flex min-h-[240px] items-center justify-center gap-3 p-8 text-sm text-[var(--muted)]" role="status">
-      <Loader2 className="size-5 animate-spin" /> Loading Circle cross-chain tools…
+      <Loader2 className="size-5 animate-spin" /> Loading Circle tools…
     </div>
   )
 }
@@ -62,7 +64,7 @@ function Dashboard() {
         <Header />
 
         <nav className="mx-auto w-full max-w-6xl px-4 pt-2 sm:px-6" aria-label="Sections">
-          <div className="inline-grid grid-cols-2 gap-1 rounded-2xl border border-[var(--border)] bg-white/60 p-1" role="tablist">
+          <div className="flex w-full gap-1 overflow-x-auto rounded-2xl border border-[var(--border)] bg-white/60 p-1 sm:inline-flex sm:w-auto" role="tablist">
             {VIEWS.map((v) => (
               <button
                 key={v.id}
@@ -70,7 +72,7 @@ function Dashboard() {
                 role="tab"
                 aria-selected={view === v.id}
                 onClick={() => setView(v.id)}
-                className={`min-h-[40px] rounded-xl px-5 text-sm font-semibold transition ${
+                className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition sm:px-5 ${
                   view === v.id ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)] hover:bg-white'
                 }`}
               >
@@ -80,12 +82,10 @@ function Dashboard() {
           </div>
         </nav>
 
-        {view === 'crosschain' ? (
+        {view !== 'payments' ? (
           <main className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
-            <ErrorBoundary>
-              <Suspense fallback={<CrossChainFallback />}>
-                <CrossChainView />
-              </Suspense>
+            <ErrorBoundary key={view}>
+              <Suspense fallback={<CrossChainFallback />}>{view === 'cctp' ? <BridgePage /> : <GatewayPage />}</Suspense>
             </ErrorBoundary>
           </main>
         ) : (

@@ -1,18 +1,12 @@
 import { ArrowRight, CheckCircle2, Circle, ExternalLink, Loader2, RotateCw, XCircle } from 'lucide-react'
 import { useAccount } from 'wagmi'
-import { useCrossChain } from '@/hooks/useCrossChain'
-import { useTransferProgress } from '@/hooks/useTransferProgress'
-import { txUrlFor, xchainName } from '@/lib/crosschain'
+import { useWalletModal } from '@/components/WalletModal'
 import { formatDate, shortAddress } from '@/lib/format'
-import type { Stage } from '@/lib/transferProgress'
-import { useTransfers, type Transfer, type TransferKind } from '@/lib/transferStore'
-import { useWalletModal } from './WalletModal'
-
-const KIND_LABEL: Record<TransferKind, string> = {
-  cctp: 'CCTP V2 transfer',
-  'gateway-deposit': 'Gateway deposit',
-  'gateway-spend': 'Gateway spend',
-}
+import { cctpChainName, cctpTxUrl } from './config'
+import type { Stage } from './progress'
+import { useCctpTransfers, type CctpTransfer } from './store'
+import type { useCctpBridge } from './useBridge'
+import { useCctpProgress } from './useProgress'
 
 const STATUS_STYLE = {
   pending: { text: 'Pending', cls: 'bg-[rgba(255,196,77,0.22)] text-[var(--warn)]' },
@@ -20,24 +14,32 @@ const STATUS_STYLE = {
   failed: { text: 'Failed', cls: 'bg-[rgba(186,43,76,0.1)] text-[var(--danger)]' },
 } as const
 
-export function TransferTracker() {
+export function BridgeHistory({ bridge }: { bridge: ReturnType<typeof useCctpBridge> }) {
   const { address, isConnected } = useAccount()
   const wallet = useWalletModal()
-  const transfers = useTransfers(address)
+  const transfers = useCctpTransfers(address)
 
   return (
-    <section className="card p-5 sm:p-6" aria-label="Transfer tracking">
-      <h2 className="display text-xl font-semibold">Transfer tracking</h2>
-      <p className="mb-4 text-sm text-[var(--muted)]">Live status from the chains and Circle's attestation and Gateway services.</p>
+    <section className="card p-5 sm:p-6" aria-label="CCTP V2 transfers">
+      <h2 className="display text-xl font-semibold">Bridge transfers</h2>
+      <p className="mb-4 text-sm text-[var(--muted)]">Burn, attestation and mint status read from the chains and Circle's attestation service.</p>
 
       {!isConnected ? (
-        <Empty title="Connect to track transfers" body="Cross-chain transfers you start from this wallet appear here." action={<button type="button" className="btn btn-primary" onClick={wallet.open}>Connect wallet</button>} />
+        <Empty
+          title="Connect to track transfers"
+          body="CCTP V2 transfers you start from this wallet appear here."
+          action={
+            <button type="button" className="btn btn-primary" onClick={wallet.open}>
+              Connect wallet
+            </button>
+          }
+        />
       ) : transfers.length === 0 ? (
-        <Empty title="No cross-chain transfers yet" body="Start a CCTP bridge or a Gateway deposit and follow every step here." />
+        <Empty title="No bridge transfers yet" body="Bridge USDC between two networks and follow every step here." />
       ) : (
         <ul className="space-y-3">
           {transfers.map((t) => (
-            <TransferCard key={t.id} transfer={t} />
+            <TransferCard key={t.id} transfer={t} bridge={bridge} />
           ))}
         </ul>
       )}
@@ -45,26 +47,22 @@ export function TransferTracker() {
   )
 }
 
-function TransferCard({ transfer: t }: { transfer: Transfer }) {
-  const progress = useTransferProgress(t)
-  const cross = useCrossChain()
-  const status = STATUS_STYLE[progress.data?.status ?? t.status]
-  const stages = progress.data?.stages
-  const error = progress.data?.status === 'failed' ? (progress.data.error ?? t.error) : undefined
+function TransferCard({ transfer: t, bridge }: { transfer: CctpTransfer; bridge: ReturnType<typeof useCctpBridge> }) {
+  const progress = useCctpProgress(t)
+  const data = progress.data
+  const statusKey = data?.status ?? t.status
+  const status = STATUS_STYLE[statusKey]
+  const error = data?.status === 'failed' ? (data.error ?? t.error) : statusKey === 'failed' ? t.error : undefined
+  const burnTx = data?.burnTx ?? t.burnTx
+  const mintTx = data?.mintTx ?? t.mintTx
 
   return (
     <li className="inner space-y-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold">{KIND_LABEL[t.kind]}</p>
+          <p className="text-sm font-semibold">CCTP V2 transfer</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-[var(--muted)]">
-            {t.kind === 'gateway-deposit' ? (
-              xchainName(t.from)
-            ) : (
-              <>
-                {xchainName(t.from)} <ArrowRight className="size-3" /> {xchainName(t.to)}
-              </>
-            )}
+            {cctpChainName(t.from)} <ArrowRight className="size-3" /> {cctpChainName(t.to)}
           </p>
         </div>
         <div className="text-right">
@@ -73,9 +71,9 @@ function TransferCard({ transfer: t }: { transfer: Transfer }) {
         </div>
       </div>
 
-      {stages ? (
+      {data ? (
         <ol className="space-y-2">
-          {stages.map((s) => (
+          {data.stages.map((s) => (
             <StageRow key={s.label} stage={s} />
           ))}
         </ol>
@@ -88,6 +86,11 @@ function TransferCard({ transfer: t }: { transfer: Transfer }) {
         </div>
       )}
 
+      <dl className="grid grid-cols-1 gap-1.5 rounded-xl bg-white/60 p-3 text-xs sm:grid-cols-2">
+        <HashRow label={`Source tx (${cctpChainName(t.from)})`} chain={t.from} hash={burnTx} />
+        <HashRow label={`Destination tx (${cctpChainName(t.to)})`} chain={t.to} hash={mintTx} />
+      </dl>
+
       {error && (
         <p role="alert" className="rounded-xl bg-[rgba(186,43,76,0.08)] p-3 text-xs text-[var(--danger)]">
           {error}
@@ -96,18 +99,34 @@ function TransferCard({ transfer: t }: { transfer: Transfer }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
         <span>
-          {formatDate(t.createdAt)}
-          {t.kind !== 'gateway-deposit' && t.recipient && <> · to {shortAddress(t.recipient)}</>}
+          {formatDate(t.createdAt)} · to {shortAddress(t.recipient)}
         </span>
-        {progress.data?.gasPaid ? <span>Network fee paid by your wallet: {progress.data.gasPaid}</span> : null}
+        {data?.gasPaid ? <span>Network fee paid by your wallet: {data.gasPaid}</span> : null}
       </div>
 
-      {t.kind === 'cctp' && (progress.data?.status ?? t.status) === 'failed' && cross.canRetry(t.id) && (
-        <button type="button" className="btn btn-ghost w-full" disabled={cross.busy !== null} onClick={() => void cross.retryBridge(t.id)}>
+      {statusKey === 'failed' && bridge.canRetry(t.id) && (
+        <button type="button" className="btn btn-ghost w-full" disabled={bridge.busy !== null} onClick={() => void bridge.retryBridge(t.id)}>
           <RotateCw className="size-4" /> Resume from the failed step
         </button>
       )}
     </li>
+  )
+}
+
+function HashRow({ label, chain, hash }: { label: string; chain: string; hash?: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[var(--subtle)]">{label}</dt>
+      <dd className="mono truncate">
+        {hash ? (
+          <a href={cctpTxUrl(chain, hash)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[var(--accent-hover)]">
+            {shortAddress(hash)} <ExternalLink className="size-3" />
+          </a>
+        ) : (
+          <span className="text-[var(--subtle)]">Not available yet</span>
+        )}
+      </dd>
+    </div>
   )
 }
 
@@ -131,7 +150,7 @@ function StageRow({ stage }: { stage: Stage }) {
       </div>
       {stage.txHash && stage.chain && (
         <a
-          href={txUrlFor(stage.chain, stage.txHash)}
+          href={cctpTxUrl(stage.chain, stage.txHash)}
           target="_blank"
           rel="noopener noreferrer"
           className="mono inline-flex shrink-0 items-center gap-1 text-xs text-[var(--accent-hover)]"

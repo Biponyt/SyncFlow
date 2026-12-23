@@ -30,11 +30,20 @@ function parseRaw(amount: string): bigint | undefined {
   }
 }
 
-export function SplitPanel() {
+export interface SplitInitial {
+  address: string
+  amount: string
+}
+
+export function SplitPanel({ initial }: { initial?: SplitInitial[] }) {
   const net = useArcNetwork()
   const balance = useUsdcBalance()
   const flow = useTxFlow()
-  const [rows, setRows] = useState<Row[]>([blank(1), blank(2)])
+  const [rows, setRows] = useState<Row[]>(() => {
+    if (!initial || initial.length < 2) return [blank(1), blank(2)]
+    nextId = Math.max(nextId, initial.length + 1)
+    return initial.slice(0, MAX_ROWS).map((r, i) => ({ id: i + 1, address: r.address, amount: r.amount }))
+  })
   const [touched, setTouched] = useState(false)
   const [review, setReview] = useState(false)
 

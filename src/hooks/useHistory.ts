@@ -28,12 +28,12 @@ interface ExplorerPage {
   next_page_params: Record<string, string | number | null> | null
 }
 
-interface Page {
+export interface Page {
   items: HistoryItem[]
   next: Record<string, string> | null
 }
 
-async function fetchPage(address: string, cursor: Record<string, string> | null): Promise<Page> {
+export async function fetchPage(address: string, cursor: Record<string, string> | null): Promise<Page> {
   const params = new URLSearchParams({ type: 'ERC-20', token: USDC_ADDRESS, ...(cursor ?? {}) })
   const res = await fetch(`${EXPLORER_BASE}/api/v2/addresses/${address}/token-transfers?${params.toString()}`)
   if (!res.ok) throw new Error(`Explorer responded with ${res.status}`)

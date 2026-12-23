@@ -1,13 +1,13 @@
 import { useAccount } from 'wagmi'
 import { GasStatus } from '@/components/GasStatus'
-import { BridgeForm } from './BridgeForm'
+import { BridgeForm, type BridgeInitial } from './BridgeForm'
 import { BridgeHistory } from './BridgeHistory'
 import { CCTP_CHAINS } from './config'
 import { useCctpTransfers } from './store'
 import { useCctpBridge } from './useBridge'
 
 /** CCTP V2 Bridge page: its own dashboard, form, status list, and network list. */
-export default function BridgePage() {
+export default function BridgePage({ initial }: { initial?: BridgeInitial | null }) {
   const { address } = useAccount()
   const bridge = useCctpBridge()
   const transfers = useCctpTransfers(address)
@@ -33,7 +33,7 @@ export default function BridgePage() {
         <div className="space-y-5">
           <section className="card p-5 sm:p-6" aria-label="Bridge USDC">
             <h2 className="display mb-4 text-xl font-semibold">Bridge USDC</h2>
-            <BridgeForm bridge={bridge} />
+            <BridgeForm key={initial?.nonce ?? 0} bridge={bridge} initial={initial ?? undefined} />
           </section>
           <section className="card p-5 sm:p-6" aria-label="Supported CCTP networks">
             <h2 className="display text-xl font-semibold">Supported networks</h2>

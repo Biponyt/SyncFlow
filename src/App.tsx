@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { ExternalLink, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { Assistant, AssistantButton, type AssistantAction } from '@/components/Assistant'
 import { BalanceCard, type Tab } from '@/components/BalanceCard'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Header } from '@/components/Header'
@@ -8,10 +9,11 @@ import { History } from '@/components/History'
 import { QrScanner, type ScanResult } from '@/components/QrScanner'
 import { ReceivePanel } from '@/components/ReceivePanel'
 import { SendPanel, type Prefill } from '@/components/SendPanel'
-import { SplitPanel } from '@/components/SplitPanel'
+import { SplitPanel, type SplitInitial } from '@/components/SplitPanel'
 import { WalletModalProvider } from '@/components/WalletModal'
 import { addressUrl, ARC_CHAIN, SPLIT_ADDRESS } from '@/lib/chain'
 import { shortAddress } from '@/lib/format'
+import type { BridgeInitial } from '@/modules/cctp/BridgeForm'
 
 const TITLES: Record<Tab, { title: string; hint: string }> = {
   send: { title: 'Send USDC', hint: 'Pay any wallet on Arc Testnet.' },
@@ -22,11 +24,13 @@ const TITLES: Record<Tab, { title: string; hint: string }> = {
 // Circle App Kit is large, so each Circle module loads only when its page is opened.
 const BridgePage = lazy(() => import('@/modules/cctp/BridgePage'))
 const GatewayPage = lazy(() => import('@/modules/gateway/GatewayPage'))
+const AnalyticsPage = lazy(() => import('@/components/AnalyticsPage'))
 
 const VIEWS = [
   { id: 'payments', label: 'Payments' },
   { id: 'cctp', label: 'CCTP V2 Bridge' },
   { id: 'gateway', label: 'Circle Gateway' },
+  { id: 'analytics', label: 'Analytics' },
 ] as const
 
 function CrossChainFallback() {
@@ -50,6 +54,28 @@ function Dashboard() {
   const [tab, setTab] = useState<Tab>('send')
   const [scanning, setScanning] = useState(false)
   const [prefill, setPrefill] = useState<Prefill | null>(null)
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [splitInit, setSplitInit] = useState<{ rows: SplitInitial[]; nonce: number } | null>(null)
+  const [bridgeInit, setBridgeInit] = useState<BridgeInitial | null>(null)
+
+  /** The assistant only fills in forms and opens pages; payments still need review and wallet confirmation. */
+  const onAssistantAction = useCallback((action: AssistantAction) => {
+    const nonce = Date.now()
+    if (action.type === 'send') {
+      setPrefill({ to: action.to, amount: action.amount, nonce })
+      setTab('send')
+      setView('payments')
+    } else if (action.type === 'split') {
+      setSplitInit({ rows: action.rows, nonce })
+      setTab('split')
+      setView('payments')
+    } else if (action.type === 'bridge') {
+      setBridgeInit({ from: action.from, to: action.to, amount: action.amount, nonce })
+      setView('cctp')
+    } else {
+      setView(action.view)
+    }
+  }, [])
 
   const onScanned = useCallback((result: ScanResult) => {
     setScanning(false)
@@ -63,8 +89,8 @@ function Dashboard() {
       <div className="min-h-dvh pb-20">
         <Header />
 
-        <nav className="mx-auto w-full max-w-6xl px-4 pt-2 sm:px-6" aria-label="Sections">
-          <div className="flex w-full gap-1 overflow-x-auto rounded-2xl border border-[var(--border)] bg-white/60 p-1 sm:inline-flex sm:w-auto" role="tablist">
+        <nav className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 pt-2 sm:px-6" aria-label="Sections">
+          <div className="flex min-w-0 max-w-full gap-1 overflow-x-auto rounded-2xl border border-[var(--border)] bg-white/60 p-1" role="tablist">
             {VIEWS.map((v) => (
               <button
                 key={v.id}
@@ -80,12 +106,13 @@ function Dashboard() {
               </button>
             ))}
           </div>
+          <AssistantButton onClick={() => setAssistantOpen(true)} />
         </nav>
 
         {view !== 'payments' ? (
           <main className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
             <ErrorBoundary key={view}>
-              <Suspense fallback={<CrossChainFallback />}>{view === 'cctp' ? <BridgePage /> : <GatewayPage />}</Suspense>
+              <Suspense fallback={<CrossChainFallback />}>{view === 'cctp' ? <BridgePage initial={bridgeInit} /> : view === 'gateway' ? <GatewayPage /> : <AnalyticsPage />}</Suspense>
             </ErrorBoundary>
           </main>
         ) : (
@@ -100,7 +127,7 @@ function Dashboard() {
               </div>
               {tab === 'send' && <SendPanel key={prefill?.nonce ?? 0} prefill={prefill} onScan={() => setScanning(true)} />}
               {tab === 'receive' && <ReceivePanel />}
-              {tab === 'split' && <SplitPanel />}
+              {tab === 'split' && <SplitPanel key={splitInit?.nonce ?? 0} initial={splitInit?.rows} />}
             </section>
           </div>
 
@@ -123,6 +150,7 @@ function Dashboard() {
         </main>
         )}
 
+        <Assistant open={assistantOpen} onClose={() => setAssistantOpen(false)} onAction={onAssistantAction} />
         <QrScanner open={scanning} onClose={() => setScanning(false)} onResult={onScanned} />
       </div>
     </WalletModalProvider>

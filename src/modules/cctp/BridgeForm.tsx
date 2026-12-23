@@ -4,16 +4,26 @@ import { useAccount } from 'wagmi'
 import { useWalletModal } from '@/components/WalletModal'
 import { formatUsdcDisplay, isValidAddress, sanitizeAmountInput } from '@/lib/format'
 import { formatUsdc, parseUsdc } from '@/onchain-money'
-import { CCTP_DEFAULT_FROM, CCTP_DEFAULT_TO, cctpChainName } from './config'
+import { CCTP_CHAINS, CCTP_DEFAULT_FROM, CCTP_DEFAULT_TO, cctpChainName } from './config'
 import { NetworkSelect } from './NetworkSelect'
 import { useCctpBalance, useCctpBridge, useCctpQuote } from './useBridge'
 
-export function BridgeForm({ bridge }: { bridge: ReturnType<typeof useCctpBridge> }) {
+/** Optional starting values, for example from the Payment Assistant. Unknown networks are ignored. */
+export interface BridgeInitial {
+  from?: string
+  to?: string
+  amount?: string
+  nonce?: number
+}
+
+const knownChain = (key: string | undefined, fallback: string) => (key && CCTP_CHAINS.some((c) => c.key === key) ? key : fallback)
+
+export function BridgeForm({ bridge, initial }: { bridge: ReturnType<typeof useCctpBridge>; initial?: BridgeInitial }) {
   const { address, isConnected } = useAccount()
   const wallet = useWalletModal()
-  const [from, setFrom] = useState(CCTP_DEFAULT_FROM)
-  const [to, setTo] = useState(CCTP_DEFAULT_TO)
-  const [amount, setAmount] = useState('')
+  const [from, setFrom] = useState(() => knownChain(initial?.from, CCTP_DEFAULT_FROM))
+  const [to, setTo] = useState(() => knownChain(initial?.to, CCTP_DEFAULT_TO))
+  const [amount, setAmount] = useState(() => sanitizeAmountInput(initial?.amount ?? ''))
   const [recipient, setRecipient] = useState('')
   const [touched, setTouched] = useState(false)
 

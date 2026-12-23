@@ -1,3 +1,5 @@
+export const GENERIC_ERROR = 'Something went wrong. Please try again.'
+
 export type ParsedError = { rejected: boolean; message: string }
 
 interface ErrorLike {
@@ -44,5 +46,5 @@ export function parseOnchainError(error: unknown): ParsedError {
   if (text.includes('network') || text.includes('timeout') || text.includes('fetch failed') || text.includes('http request failed')) {
     return { rejected: false, message: 'Network issue reaching Arc Testnet. Check your connection and retry.' }
   }
-  return { rejected: false, message: 'Something went wrong. Please try again.' }
+  return { rejected: false, message: GENERIC_ERROR }
 }

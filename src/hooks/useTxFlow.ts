@@ -13,6 +13,8 @@ export interface FlowState {
   phase: FlowPhase
   hash?: Hex
   error?: string
+  /** Network fee paid by the wallet, in the gas token's smallest unit (18 decimals on Arc). */
+  gasFee?: bigint
 }
 
 type WriteAsync = ReturnType<typeof useWriteContract>['writeContractAsync']
@@ -58,7 +60,9 @@ export function useTxFlow() {
         const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000 })
         if (receipt.status === 'success') {
           updateLocalTx(address, hash, 'success')
-          setState({ phase: 'success', hash })
+          // Real network fee from the receipt, in the chain's gas token (USDC on Arc). Always paid by the wallet.
+          const gasFee = receipt.gasUsed * (receipt.effectiveGasPrice ?? 0n)
+          setState({ phase: 'success', hash, gasFee: gasFee > 0n ? gasFee : undefined })
           toast.success('Payment confirmed')
         } else {
           updateLocalTx(address, hash, 'failed')

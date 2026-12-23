@@ -16,7 +16,7 @@ SyncFlow is a USDC payment dashboard for Arc Testnet: connect MetaMask or Wallet
 - Web3: wagmi v2, viem v2 (custom wallet sheet, no ConnectKit UI), `qrcode` (generate), `jsqr` (scan)
 - Contracts: Solidity 0.8.28 + Foundry. Sources in `contracts/`, unit tests in `contracts/test/*.t.sol` (34 passing). Build `bun run contracts:build`, test `bun run contracts:test`.
 - Wallets: any EVM wallet. EIP-6963 discovered injected wallets (multiInjectedProviderDiscovery on) plus a generic injected fallback, Coinbase Wallet SDK, and WalletConnect (needs `VITE_WALLETCONNECT_PROJECT_ID`). Chooser UI in `src/components/WalletModal.tsx`.
-- Chain: Arc Testnet (Chain ID: 5042002) only
+- Chain: Arc Testnet (Chain ID: 5042002) for payments. Other testnets are configured only for CCTP V2 and Gateway transfers.
 - Token: USDC ERC-20 view (6 decimals) at 0x3600000000000000000000000000000000000000. On Arc the gas token is the same USDC pool, so only one balance is shown.
 
 ## Deployed Contracts
@@ -31,6 +31,11 @@ SyncFlow is a USDC payment dashboard for Arc Testnet: connect MetaMask or Wallet
 - `src/hooks/useHistory.ts` - history from the Arc Testnet explorer API (Blockscout)
 - `src/lib/paymentUri.ts` - QR payload (EIP-681 style) build and parse
 - `src/lib/txLog.ts` - per-wallet pending/failed payments kept in localStorage
+- `src/components/CrossChainView.tsx` - lazy-loaded Cross-chain section: `BridgePanel` (CCTP V2), `GatewayPanel` (unified balance), `TransferTracker`, `GasStatus`
+- `src/hooks/useCrossChain.ts` - wallet-signed bridge, retry, Gateway deposit and spend through Circle App Kit (`src/lib/circle.ts`); every bridge uses Circle's Forwarding Service for the destination mint
+- `src/lib/transferProgress.ts` - transfer status from chain RPC receipts, Circle Iris (CCTP attestation, forward state) and the Gateway transfer API; `src/lib/transferStore.ts` keeps transfers per wallet in localStorage
+- `src/lib/crosschain.ts` - the 8 supported testnets (Arc, Ethereum, Base, Arbitrum, Avalanche, OP, Polygon Amoy, Unichain Sepolia), checked against onchain facts at load
+- Gas sponsorship: NOT active. Circle Paymaster (v0.7, v0.8) has no code on Arc Testnet (checked with eth_getCode); Gas Station only sponsors Circle SCA wallets with a Console policy. Never label a transaction sponsored unless a paymaster or Gas Station actually paid.
 - `src/config.ts` - wagmi config (Arc Testnet, injected, Coinbase, WalletConnect when a project ID is set)
 
 ## Share links

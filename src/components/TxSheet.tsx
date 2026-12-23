@@ -1,6 +1,7 @@
 import { CheckCircle2, ExternalLink, Loader2, XCircle } from 'lucide-react'
 import type { FlowState } from '@/hooks/useTxFlow'
-import { txUrl } from '@/lib/chain'
+import { ARC_CHAIN, txUrl } from '@/lib/chain'
+import { formatUnitsFixed } from '@/onchain-money'
 import { shortAddress } from '@/lib/format'
 import { Sheet } from './Sheet'
 
@@ -93,6 +94,11 @@ export function TxSheet({
             body={`${totalValue} moved onchain.`}
             hash={flow.hash}
           />
+          <p className="text-center text-xs text-[var(--muted)]">
+            {flow.gasFee !== undefined
+              ? `Network fee: ${formatUnitsFixed(flow.gasFee, ARC_CHAIN.nativeCurrency.decimals, 6)} ${ARC_CHAIN.nativeCurrency.symbol}, paid by your wallet (not sponsored).`
+              : 'Network fee paid by your wallet (not sponsored).'}
+          </p>
           <button type="button" className="btn btn-primary w-full" onClick={onDone}>
             Done
           </button>

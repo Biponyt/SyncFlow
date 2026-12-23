@@ -15,7 +15,7 @@ SyncFlow is a USDC payment dashboard for Arc Testnet: connect MetaMask or Wallet
 - Frontend: React 18, Vite, TypeScript, Tailwind CSS (Arc Light tokens in `src/index.css`)
 - Web3: wagmi v2, viem v2 (custom wallet sheet, no ConnectKit UI), `qrcode` (generate), `jsqr` (scan)
 - Contracts: Solidity 0.8.28 + Foundry. Sources in `contracts/`, unit tests in `contracts/test/*.t.sol` (34 passing). Build `bun run contracts:build`, test `bun run contracts:test`.
-- Wallets: MetaMask (injected) and WalletConnect (needs `VITE_WALLETCONNECT_PROJECT_ID`)
+- Wallets: any EVM wallet. EIP-6963 discovered injected wallets (multiInjectedProviderDiscovery on) plus a generic injected fallback, Coinbase Wallet SDK, and WalletConnect (needs `VITE_WALLETCONNECT_PROJECT_ID`). Chooser UI in `src/components/WalletModal.tsx`.
 - Chain: Arc Testnet (Chain ID: 5042002) only
 - Token: USDC ERC-20 view (6 decimals) at 0x3600000000000000000000000000000000000000. On Arc the gas token is the same USDC pool, so only one balance is shown.
 
@@ -31,7 +31,7 @@ SyncFlow is a USDC payment dashboard for Arc Testnet: connect MetaMask or Wallet
 - `src/hooks/useHistory.ts` - history from the Arc Testnet explorer API (Blockscout)
 - `src/lib/paymentUri.ts` - QR payload (EIP-681 style) build and parse
 - `src/lib/txLog.ts` - per-wallet pending/failed payments kept in localStorage
-- `src/config.ts` - wagmi config (Arc Testnet, MetaMask, WalletConnect when a project ID is set)
+- `src/config.ts` - wagmi config (Arc Testnet, injected, Coinbase, WalletConnect when a project ID is set)
 
 ## Share links
 

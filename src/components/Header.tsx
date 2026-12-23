@@ -84,7 +84,11 @@ export function Header() {
               aria-expanded={menu}
               onClick={() => setMenu((m) => !m)}
             >
-              <span className="size-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
+              {net.connectorIcon ? (
+                <img src={net.connectorIcon} alt="" className="size-5 rounded-md" />
+              ) : (
+                <span className="size-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
+              )}
               <span className="mono text-xs">{shortAddress(net.address ?? '')}</span>
               <ChevronDown className="size-3.5" />
             </button>

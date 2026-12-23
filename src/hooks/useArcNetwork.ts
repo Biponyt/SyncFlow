@@ -24,6 +24,7 @@ export function useArcNetwork() {
     status,
     chainId,
     connectorName: connector?.name,
+    connectorIcon: connector?.icon,
     wrongChain,
     onArc: isConnected && !wrongChain,
     switching: isPending,

@@ -1,6 +1,6 @@
-import { Activity, ArrowLeftRight, BarChart3, Home, Landmark, Route, Settings, Split, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowLeftRight, BarChart3, Home, Landmark, Repeat, Route, Settings, Split, type LucideIcon } from 'lucide-react'
 
-export type View = 'home' | 'transfer' | 'split' | 'activity' | 'analytics' | 'cctp' | 'gateway' | 'network'
+export type View = 'home' | 'transfer' | 'split' | 'activity' | 'analytics' | 'cctp' | 'gateway' | 'swap' | 'network'
 
 export interface NavItem {
   id: View
@@ -18,6 +18,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'analytics', label: 'Analytics', sub: 'Totals & history', icon: BarChart3 },
   { id: 'cctp', label: 'CCTP V2 Bridge', sub: 'Burn & mint USDC', icon: Route },
   { id: 'gateway', label: 'Circle Gateway', sub: 'Unified balance', icon: Landmark },
+  { id: 'swap', label: 'Circle Swap', sub: 'USDC, EURC, cirBTC', icon: Repeat },
   { id: 'network', label: 'Network', sub: 'Wallet, gas & theme', icon: Settings },
 ]
 
@@ -29,5 +30,6 @@ export const VIEW_TITLES: Record<View, { title: string; sub: string }> = {
   analytics: { title: 'Analytics', sub: 'Totals, volume and top counterparties' },
   cctp: { title: 'CCTP V2 Bridge', sub: 'Move USDC between testnets with Circle CCTP V2' },
   gateway: { title: 'Circle Gateway', sub: 'One unified USDC balance across testnets' },
+  swap: { title: 'Circle Swap', sub: 'Swap USDC, EURC and cirBTC on Arc Testnet' },
   network: { title: 'Network', sub: 'Wallet, Arc Testnet status, gas and appearance' },
 }

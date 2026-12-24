@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, ArrowLeftRight, BarChart3, ChevronRight, Home, Landmark, MoreHorizontal, Route, Settings, Sparkles, Split, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowLeftRight, BarChart3, ChevronRight, Home, Landmark, MoreHorizontal, Repeat, Route, Settings, Sparkles, Split, type LucideIcon } from 'lucide-react'
 import { Sheet } from '../Sheet'
 import { ThemeToggle } from './ThemeToggle'
 import { useTheme } from '@/hooks/useTheme'
@@ -15,6 +15,7 @@ const MAIN: { id: View; label: string; icon: LucideIcon }[] = [
 const MORE: { id: View; label: string; sub: string; icon: LucideIcon }[] = [
   { id: 'split', label: 'Split', sub: 'Pay several wallets at once', icon: Split },
   { id: 'activity', label: 'Activity', sub: 'Your transactions and status', icon: Activity },
+  { id: 'swap', label: 'Circle Swap', sub: 'USDC, EURC and cirBTC', icon: Repeat },
   { id: 'analytics', label: 'Analytics', sub: 'Totals, volume, top wallets', icon: BarChart3 },
   { id: 'network', label: 'Network', sub: 'Wallet, Arc Testnet, gas', icon: Settings },
 ]

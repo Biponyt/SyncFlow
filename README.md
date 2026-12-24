@@ -17,7 +17,8 @@ Built with [Arc Studio](https://studio.arc.io)
 - **Analytics** page: totals sent and received, net flow, average and largest transfers, daily volume, and top senders and recipients, calculated from your real USDC transfers on Arc Testnet
 - **CCTP V2 Bridge** page: pick a source and destination testnet, enter a USDC amount, and bridge with Circle CCTP V2. Wallet confirmation, a live fee quote, and burn, attestation and mint progress with source and destination transaction links
 - **Circle Gateway** page: one unified USDC balance across testnets, with deposits, cross-chain spends, delayed withdrawals, supported-network details, and transaction status with explorer links
-- The two Circle pages are fully independent: each has its own SDK setup, settings, transaction code, and saved history
+- **Circle Swap** page (Arc Testnet): swap USDC, EURC and cirBTC with Circle's swap service. Live quotes with rate, price impact, slippage, fees and route, a review step, wallet confirmation, transaction status with explorer links, and swap history read from the chain. A pair or amount without a route is shown as unavailable, never faked
+- The three Circle pages (CCTP V2 Bridge, Circle Gateway, Circle Swap) are fully independent: each has its own SDK setup, settings, transaction code, and saved history
 - Honest gas status: every network fee is shown as paid by your wallet. Circle Paymaster is not deployed on Arc Testnet, and Gas Station sponsorship needs a Circle smart-account wallet, so nothing is shown as sponsored
 
 ## Tech stack

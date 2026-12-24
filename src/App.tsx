@@ -23,6 +23,7 @@ import type { BridgeInitial } from '@/modules/cctp/BridgeForm'
 const BridgePage = lazy(() => import('@/modules/cctp/BridgePage'))
 const GatewayPage = lazy(() => import('@/modules/gateway/GatewayPage'))
 const AnalyticsPage = lazy(() => import('@/components/AnalyticsPage'))
+const SwapPage = lazy(() => import('@/modules/swap/SwapPage'))
 
 function PageFallback() {
   return (
@@ -123,9 +124,9 @@ function Dashboard() {
               {view === 'split' && <SplitPage init={splitInit} onViewAll={viewAll} />}
               {view === 'activity' && <ActivityPage />}
               {view === 'network' && <NetworkPage />}
-              {(view === 'analytics' || view === 'cctp' || view === 'gateway') && (
+              {(view === 'analytics' || view === 'cctp' || view === 'gateway' || view === 'swap') && (
                 <Suspense fallback={<PageFallback />}>
-                  {view === 'cctp' ? <BridgePage initial={bridgeInit} /> : view === 'gateway' ? <GatewayPage /> : <AnalyticsPage />}
+                  {view === 'cctp' ? <BridgePage initial={bridgeInit} /> : view === 'gateway' ? <GatewayPage /> : view === 'swap' ? <SwapPage /> : <AnalyticsPage />}
                 </Suspense>
               )}
             </ErrorBoundary>
